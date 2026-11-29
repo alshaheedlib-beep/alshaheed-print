@@ -14,6 +14,43 @@
   $$('[data-close-filters]').forEach(function (b) { b.addEventListener('click', function () { body.classList.remove('filters-open'); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') body.classList.remove('drawer-open', 'filters-open'); });
 
+  /* swipe the side menu back toward its edge to close it (right in Arabic, left in English) */
+  (function () {
+    var dr = $('.drawer'), scrim = $('.drawer-scrim'); if (!dr) return;
+    var rtl = (document.documentElement.getAttribute('dir') || 'rtl') === 'rtl';
+    var x0 = 0, y0 = 0, t0 = 0, dx = 0, mode = '', lx = 0, lt = 0, v = 0;
+    var reset = function () { dr.style.transition = ''; dr.style.transform = ''; if (scrim) { scrim.style.transition = ''; scrim.style.opacity = ''; } };
+    dr.addEventListener('touchstart', function (e) {
+      if (!body.classList.contains('drawer-open') || e.touches.length !== 1) return;
+      x0 = lx = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = lt = Date.now(); dx = 0; v = 0; mode = '?';
+    }, { passive: true });
+    dr.addEventListener('touchmove', function (e) {
+      if (!mode) return;
+      var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (mode === '?') {
+        if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+        mode = Math.abs(mx) > Math.abs(my) * 1.2 ? 'x' : ''; // mostly sideways = swipe, otherwise normal scrolling
+        if (mode !== 'x') return;
+        dr.style.transition = 'none'; if (scrim) scrim.style.transition = 'none';
+      }
+      var now = Date.now(), cx = e.touches[0].clientX; if (now > lt) { v = (cx - lx) / (now - lt); lx = cx; lt = now; }
+      dx = rtl ? Math.max(0, mx) : Math.min(0, mx);
+      dr.style.transform = 'translateX(' + dx + 'px)';
+      if (scrim) scrim.style.opacity = String(Math.max(0, 1 - Math.abs(dx) / dr.offsetWidth));
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    var end = function () {
+      if (mode !== 'x') { mode = ''; return; }
+      mode = '';
+      var fast = Math.abs(dx) > 30 && (rtl ? v : -v) > 0.3; // a quick flick toward the edge
+      var close = fast || Math.abs(dx) > dr.offsetWidth * 0.33;
+      dr.style.transition = ''; if (scrim) scrim.style.transition = '';
+      if (close) { body.classList.remove('drawer-open'); dr.style.transform = ''; if (scrim) scrim.style.opacity = ''; }
+      else reset();
+    };
+    dr.addEventListener('touchend', end); dr.addEventListener('touchcancel', end);
+  })();
+
   /* ---------- toast ---------- */
   var toastEl = $('#toast'), toastTimer;
   function toast(text, href, linkText) {
