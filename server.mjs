@@ -101,6 +101,8 @@ async function handle(req, res) {
 
   if (isRead) {
     if (pathname === '/healthz') return sendJson(res, { ok: true });
+    // إشارة «زائر حقيقي» لعدّاد الزوار بالبوابة: بتنسجّل بسجل Caddy، والمتجر بيرد بلا محتوى
+    if (pathname === '/sa-hit.gif') return send(res, 204, '', { 'Cache-Control': 'no-store' });
     if (/^\/(css|js|img)\//.test(pathname)) {
       const f = safeJoin(PUBLIC_DIR, pathname.slice(1));
       // same picture, ~6× lighter: browsers that take WebP get the .webp twin of a .png when one exists

@@ -231,4 +231,20 @@
     var n = $('#w-n').value.trim(), m = $('#w-m').value.trim();
     window.open('https://wa.me/' + wa.getAttribute('data-wa') + '?text=' + encodeURIComponent(n + ': ' + m), '_blank', 'noopener');
   });
+
+  /* ---------- عدّاد الزوار (مخفي): إشارة وحدة لما الزائر يتفاعل أو تضل الصفحة ظاهرة قدامه 3 ثواني ----------
+     ما فيها كوكيز ولا بيانات عن الزائر، وما بتظهر إله أبداً. البوتات اللي بتفتح وبتسكّر ما بتبعتها. */
+  (function () {
+    if (/^\/(admin|designer)(\/|$)/.test(location.pathname)) return;
+    var sent = false, t = null, evs = ['scroll', 'pointerdown', 'touchstart', 'keydown', 'mousemove'];
+    var hit = function () {
+      if (sent) return; sent = true; if (t) clearTimeout(t);
+      evs.forEach(function (ev) { window.removeEventListener(ev, hit, true); });
+      try { new Image().src = '/sa-hit.gif?p=' + encodeURIComponent(location.pathname) + '&z=' + Date.now().toString(36); } catch (e) { /* */ }
+    };
+    var arm = function () { if (!sent && !t && document.visibilityState === 'visible') t = setTimeout(hit, 3000); };
+    var off = function () { if (document.visibilityState !== 'visible' && t) { clearTimeout(t); t = null; } else arm(); };
+    evs.forEach(function (ev) { window.addEventListener(ev, hit, { capture: true, passive: true }); });
+    document.addEventListener('visibilitychange', off); arm();
+  })();
 })();
