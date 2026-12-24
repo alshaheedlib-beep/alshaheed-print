@@ -761,3 +761,8 @@ img[src*="/img/cats-supplies/"] { width: 100% !important; height: 100% !importan
 .card-sizes input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
 .card-sizes input:focus-visible + span { outline: 2px solid var(--navy-3); outline-offset: 2px; }
 .card-size { margin: 2px 0 0; font-size: .86rem; font-weight: 600; color: var(--navy); }
+/* department photos fill their tile */
+.hero-tile { overflow: hidden; }
+.hero-tile img[src^="/img/depts/"][src$=".jpg"] { width: calc(100% + 20px); max-width: none; margin: -10px -10px 0; aspect-ratio: 1.18; object-fit: cover; }
+.mega-dept img[src$="-ic.jpg"], .mchip img[src$="-ic.jpg"], .nav-ic[src$="-ic.jpg"] { object-fit: cover; padding: 0; border-radius: 8px; }
+@media (max-width: 700px) { .hero-tile img[src^="/img/depts/"][src$=".jpg"] { width: calc(100% + 8px); margin: -6px -4px 0; aspect-ratio: 1; } }
