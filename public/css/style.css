@@ -749,3 +749,7 @@ body::before { background: var(--navy); }
 
 /* supplies photos are JPEG on white: multiply melts the white into the card colour */
 img[src*="/products/supplies/"] { mix-blend-mode: multiply; }
+/* branded category covers fill their tile */
+img[src*="/img/cats-supplies/"] { width: 100% !important; height: 100% !important; object-fit: cover !important; padding: 0 !important; border-radius: inherit; }
+.mchip img[src*="/img/cats-supplies/"] { width: 38px !important; height: 38px !important; border-radius: 9px; }
+.tile-img.fill { padding: 0; overflow: hidden; }
