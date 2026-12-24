@@ -746,3 +746,6 @@ body::before { background: var(--navy); }
   .panel-sec { border-radius: 1.4rem; }
 }
 .hero h1 .eyebrow { color: #b9c9e6; }
+
+/* supplies photos are JPEG on white: multiply melts the white into the card colour */
+img[src*="/products/supplies/"] { mix-blend-mode: multiply; }

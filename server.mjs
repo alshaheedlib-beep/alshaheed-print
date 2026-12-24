@@ -331,7 +331,7 @@ function sitemap(req, res) {
   const site = absoluteSite(req);
   const urls = ['', '/shop', '/quote', '/about', '/contact', '/policy/shipping', '/policy/terms', '/policy/privacy'];
   for (const d of all('SELECT slug FROM departments')) urls.push('/dept/' + d.slug);
-  for (const c of all('SELECT slug FROM categories')) urls.push('/category/' + c.slug);
+  for (const c of all('SELECT slug FROM categories WHERE department_id IS NOT NULL')) urls.push('/category/' + c.slug);
   for (const p of all('SELECT slug FROM products WHERE active = 1')) urls.push('/product/' + encodeURIComponent(p.slug));
   const alt = (u) => `<xhtml:link rel="alternate" hreflang="ar" href="${site}/ar${u}"/><xhtml:link rel="alternate" hreflang="en" href="${site}/en${u}"/>`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +

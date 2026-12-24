@@ -42,3 +42,4 @@ footer{background:#1a3a63;border-top:4px solid #85b1ce;color:#fff;display:flex;j
 .bar h1{flex-basis:100%}.bar input{flex:1 1 0}.dbox{flex-direction:column}.dph,.dtx{flex:none}.dph{padding:12px}.dph img{height:42vh;max-height:340px}.dtx{border-right:0;border-top:3px solid #85b1ce;padding:16px}}
 @media(max-width:640px){#sel .wa{padding:12px 13px;margin-right:4px}#sel .in{font-size:.92rem;padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ph img,.dph img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
