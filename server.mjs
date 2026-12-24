@@ -13,6 +13,7 @@ import { handleAdmin } from './lib/admin.mjs';
 import { notifyNewOrder, notifyNewQuote } from './lib/notify.mjs';
 import * as design from './lib/design.mjs';
 import { siteUrl } from './lib/seo.mjs';
+import { handlePrivateCatalogs } from './lib/private-catalogs.mjs';
 
 const PORT = int(process.env.PORT, 3000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -125,6 +126,8 @@ async function handle(req, res) {
     }
     if (pathname === '/sitemap.xml') return sitemap(req, res);
   }
+
+  if (isRead && pathname.startsWith('/c/')) return handlePrivateCatalogs(req, res, pathname.slice(3));
 
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     const handled = await handleAdmin(req, res, url, pathname.slice('/admin'.length) || '/');
