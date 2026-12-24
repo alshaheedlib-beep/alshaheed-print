@@ -10,7 +10,6 @@ h1{font-size:1.6rem;font-weight:800;color:#1a3a63;line-height:1.35}main>h1{margi
 .chips{background:#f4f8fb;border-bottom:1px solid #d3e1ec}.chips .in{display:flex;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none;position:relative;-webkit-overflow-scrolling:touch}
 .chips a{flex:none;white-space:nowrap;margin-left:8px;padding:8px 14px;border-radius:8px;font-size:.92rem;font-weight:600;color:#1a3a63;background:#fff;border:1px solid #d3e1ec}.chips a[aria-current]{background:#1a3a63;border-color:#1a3a63;color:#fff}
 .bar{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar h1{flex:1 1 auto;margin-bottom:8px}.bar input{flex:0 1 280px;min-width:0;height:46px;margin-bottom:8px;font-size:16px;padding:0 14px;border:1px solid #b9cede;border-radius:8px;background:#fff;-webkit-appearance:none;appearance:none}
-.pdf{height:46px;line-height:44px;margin:0 12px 8px 0;padding:0 16px;border:1px solid #1a3a63;border-radius:8px;color:#1a3a63;font-weight:700}
 .grid{display:grid;grid-gap:14px;grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}.cats{grid-gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .tile{display:block;width:100%;text-align:right;background:#f7fafc;border:1px solid #d3e1ec;border-radius:12px;overflow:hidden;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
 button.tile{position:relative;vertical-align:top}.tin{display:flex;flex-direction:column;width:100%;min-height:100%}
@@ -25,7 +24,14 @@ button.tile{position:relative;vertical-align:top}.tin{display:flex;flex-directio
 .dtx{flex:1 1 0;min-width:0;background:#f7fafc;border-right:3px solid #85b1ce;padding:22px;display:flex;flex-direction:column}.dtx h2{font-size:1.35rem;font-weight:800;color:#1a3a63;line-height:1.4}.dtx p{color:#53677d;margin-top:6px}
 .dtx ul{list-style:none;padding:0;margin:8px 0 16px}.dtx li{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid #d3e1ec}.dtx li b{font-size:1.25rem;font-weight:800;color:#1a3a63}
 .wa{display:block;margin-top:auto;background:#1a3a63;color:#fff;font-weight:700;text-align:center;padding:12px;border-radius:8px}.nav{display:flex;margin:10px -4px 0}.nav button{flex:1;margin:0 4px;padding:10px 6px;border:1px solid #b9cede;border-radius:8px;background:#fff;cursor:pointer;font-weight:600}
+.cell{position:relative;display:flex}.cell .tile{height:auto}
+.pick{display:inline-flex;align-items:center;min-height:38px;padding:0 11px;border:1px solid #1a3a63;border-radius:19px;background:#fff;color:#1a3a63;font-weight:700;font-size:.86rem;cursor:pointer;-webkit-appearance:none;appearance:none}
+.pick i{flex:none;width:16px;height:16px;margin-left:6px;border:2px solid #1a3a63;border-radius:50%;position:relative}.pick.on{background:#1a3a63;color:#fff}.pick.on i{border-color:#fff}.pick.on i:after{content:"";position:absolute;left:3.5px;top:.5px;width:3px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cell .pick{position:absolute;top:8px;left:8px}.dtx li .pick{flex:none;margin-right:12px;align-self:center}.dtx li b{margin-right:auto;white-space:nowrap}
+#sel{position:fixed;right:0;bottom:0;left:0;z-index:5;background:#fff;border-top:3px solid #85b1ce;box-shadow:0 -6px 20px rgba(26,58,99,.14);padding-bottom:env(safe-area-inset-bottom)}
+#sel .in{display:flex;align-items:center;padding-top:10px;padding-bottom:10px}#sn{flex:1 1 auto;color:#1a3a63}#sc{border:0;background:none;color:#53677d;font-weight:600;padding:10px;cursor:pointer;text-decoration:underline;white-space:nowrap}#sel .wa{margin:0 10px 0 0;padding:12px 20px;white-space:nowrap}.has-sel footer{margin-bottom:72px}
 footer{background:#1a3a63;border-top:4px solid #85b1ce;color:#fff;display:flex;justify-content:space-between;padding:16px;font-weight:600}
 @media(max-width:640px){h1{font-size:1.35rem}.grid.items{grid-template-columns:1fr 1fr;grid-gap:10px}.cats{grid-template-columns:1fr 1fr;grid-gap:12px}.cats .ph{padding-top:100%}.cats .tx{padding:10px 12px}.cats .tx b{font-size:.98rem}
 .bar h1{flex-basis:100%}.bar input{flex:1 1 0}.dbox{flex-direction:column}.dph,.dtx{flex:none}.dph{padding:12px}.dph img{height:42vh;max-height:340px}.dtx{border-right:0;border-top:3px solid #85b1ce;padding:16px}}
+@media(max-width:640px){#sel .wa{padding:12px 13px;margin-right:4px}#sel .in{font-size:.92rem;padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
