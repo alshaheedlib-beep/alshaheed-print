@@ -227,6 +227,17 @@
   /* ---------- footer link groups fold on phones ---------- */
   if (window.matchMedia('(max-width: 900px)').matches) $$('.foot .fgroup').forEach(function (d) { d.removeAttribute('open'); });
 
+  /* ---------- عرض سعر عبر واتساب: الرسالة بتحمل المقاس والكمية اللي اختارهم الزبون ---------- */
+  var qw = $('[data-wa-quote]');
+  if (qw) qw.addEventListener('click', function () {
+    var f = qw.closest('form'), o = f.querySelector('select[name=option]'), n = f.querySelector('[name=qty]'), d = f.querySelector('[name=details]');
+    var ar = document.documentElement.lang === 'ar', parts = [qw.getAttribute('data-msg')];
+    if (o && o.selectedOptions[0]) parts.push((ar ? 'المقاس / النوع: ' : 'Size / type: ') + o.selectedOptions[0].textContent.trim());
+    if (n && n.value) parts.push((ar ? 'الكمية: ' : 'Quantity: ') + n.value);
+    if (d && d.value.trim()) parts.push(d.value.trim());
+    qw.href = qw.href.split('?')[0] + '?text=' + encodeURIComponent(parts.join('\n'));
+  });
+
   /* ---------- confirm buttons ---------- */
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('[data-confirm]');
