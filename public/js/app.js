@@ -64,6 +64,14 @@
   }
   function setCartCount(n) { $$('[data-cart-count]').forEach(function (el) { el.textContent = n > 0 ? n : ''; el.setAttribute('data-n', n); }); }
 
+  /* ---------- wholesale cards: the price follows the chosen size ---------- */
+  document.addEventListener('change', function (e) {
+    var r = e.target;
+    if (!r.matches || !r.matches('.card-sizes input')) return;
+    var out = $('.price .now', r.closest('.card'));
+    if (out) out.textContent = money(parseFloat(r.getAttribute('data-price')) || 0);
+  });
+
   /* ---------- add to cart (ajax) ---------- */
   document.addEventListener('submit', function (e) {
     var f = e.target;
