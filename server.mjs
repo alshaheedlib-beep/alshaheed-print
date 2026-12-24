@@ -13,7 +13,7 @@ import { handleAdmin } from './lib/admin.mjs';
 import { notifyNewOrder, notifyNewQuote } from './lib/notify.mjs';
 import * as design from './lib/design.mjs';
 import { siteUrl } from './lib/seo.mjs';
-import { handlePrivateCatalogs, postCatalogOrder } from './lib/private-catalogs.mjs';
+import { handlePrivateCatalogs, postCatalogOrder, portalCatalogOrders } from './lib/private-catalogs.mjs';
 
 const PORT = int(process.env.PORT, 3000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -104,6 +104,7 @@ async function handle(req, res) {
     if (pathname === '/healthz') return sendJson(res, { ok: true });
     // إشارة «زائر حقيقي» لعدّاد الزوار بالبوابة: بتنسجّل بسجل Caddy، والمتجر بيرد بلا محتوى
     if (pathname === '/sa-hit.gif') return send(res, 204, '', { 'Cache-Control': 'no-store' });
+    if (pathname === '/__portal/cat-orders') return portalCatalogOrders(req, res, url); // لبوابة المحاسب الذكي بس (رمز سري)
     if (/^\/(css|js|img)\//.test(pathname)) {
       const f = safeJoin(PUBLIC_DIR, pathname.slice(1));
       // same picture, ~6× lighter: browsers that take WebP get the .webp twin of a .png when one exists
