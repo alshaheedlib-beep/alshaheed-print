@@ -232,19 +232,19 @@
     window.open('https://wa.me/' + wa.getAttribute('data-wa') + '?text=' + encodeURIComponent(n + ': ' + m), '_blank', 'noopener');
   });
 
-  /* ---------- عدّاد الزوار (مخفي): إشارة وحدة لما الزائر يتفاعل أو تضل الصفحة ظاهرة قدامه 3 ثواني ----------
-     ما فيها كوكيز ولا بيانات عن الزائر، وما بتظهر إله أبداً. البوتات اللي بتفتح وبتسكّر ما بتبعتها. */
+  /* ---------- عدّاد الزوار (مخفي): إشارة وحدة بس لما الزائر يتفاعل فعلاً (يحرّك الماوس، يلمس، يدوّر بعجلة الماوس، يكبس زر) ----------
+     ما فيها كوكيز ولا بيانات شخصية، وما بتظهر إله أبداً. معها: منطقة الجهاز الزمنية وعرض الشاشة وإذا المتصفح آلي (عشان البوابة تفرز البرامج الآلية). */
   (function () {
     if (/^\/(admin|designer)(\/|$)/.test(location.pathname)) return;
-    var sent = false, t = null, evs = ['scroll', 'pointerdown', 'touchstart', 'keydown', 'mousemove'];
-    var hit = function () {
-      if (sent) return; sent = true; if (t) clearTimeout(t);
-      evs.forEach(function (ev) { window.removeEventListener(ev, hit, true); });
-      try { new Image().src = '/sa-hit.gif?p=' + encodeURIComponent(location.pathname) + '&z=' + Date.now().toString(36); } catch (e) { /* */ }
+    var sent = false, moves = 0, evs = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'mousemove'];
+    var hit = function (e) {
+      if (sent || !e || e.isTrusted === false) return;
+      if (e.type === 'mousemove') { if (!(e.movementX || e.movementY)) return; if (++moves < 3) return; } // حركة ماوس حقيقية (أكثر من نقطة)
+      sent = true; evs.forEach(function (ev) { window.removeEventListener(ev, hit, true); });
+      var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (x) { /* */ }
+      var q = 'v=2&i=1&p=' + encodeURIComponent(location.pathname) + '&tz=' + encodeURIComponent(tz) + '&wd=' + (navigator.webdriver ? 1 : 0) + '&sw=' + ((window.screen && screen.width) || 0) + '&z=' + Date.now().toString(36);
+      try { new Image().src = '/sa-hit.gif?' + q; } catch (x) { /* */ }
     };
-    var arm = function () { if (!sent && !t && document.visibilityState === 'visible') t = setTimeout(hit, 3000); };
-    var off = function () { if (document.visibilityState !== 'visible' && t) { clearTimeout(t); t = null; } else arm(); };
     evs.forEach(function (ev) { window.addEventListener(ev, hit, { capture: true, passive: true }); });
-    document.addEventListener('visibilitychange', off); arm();
   })();
 })();
