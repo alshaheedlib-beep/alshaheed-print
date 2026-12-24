@@ -116,6 +116,7 @@
   var buy = $('#buy-form');
   if (buy) {
     var tiers = []; try { tiers = JSON.parse(buy.getAttribute('data-tiers') || '[]'); } catch (e) {}
+    var fee = parseFloat(buy.getAttribute('data-fee')) || 0;
     var qty = $('input[name=qty]', buy), unitEl = $('#unit'), totalEl = $('#total'), subEl = $('#total-sub');
     var current = function () {
       var r = $$('input[name=variant]', buy).filter(function (x) { return x.type === 'hidden' || x.checked; })[0];
@@ -126,8 +127,8 @@
       tiers.forEach(function (t) { if (q >= t.qty) { pct = t.pct; hit = t.qty; } });
       var unit = Math.round(price * (1 - pct / 100) * 100) / 100;
       if (unitEl) unitEl.textContent = money(unit);
-      totalEl.textContent = money(unit * q);
-      subEl.textContent = money(unit) + ' × ' + q + (pct ? ' · ' + (SH.msg.off || '').replace('{p}', pct) : '');
+      totalEl.textContent = money(unit * q + fee);
+      subEl.textContent = money(unit) + ' × ' + q + (fee ? ' + ' + money(fee) : '') + (pct ? ' · ' + (SH.msg.off || '').replace('{p}', pct) : '');
       $$('#tiers tr[data-t]').forEach(function (tr) { tr.classList.toggle('on', parseInt(tr.getAttribute('data-t'), 10) === hit); });
     };
     $$('input[name=variant]', buy).forEach(function (r) { r.addEventListener('change', apply); });
