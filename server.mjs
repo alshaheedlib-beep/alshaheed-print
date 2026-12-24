@@ -283,7 +283,7 @@ async function handle(req, res) {
   function quotePost() {
     const { t } = ctx;
     const values = {
-      dept: int(fields.dept), product: int(fields.product), name: str(fields.name, 100), phone: str(fields.phone, 30), business: str(fields.business, 120),
+      dept: int(fields.dept), product: int(fields.product), option: int(fields.option), name: str(fields.name, 100), phone: str(fields.phone, 30), business: str(fields.business, 120),
       city: str(fields.city, 100), width: Math.max(0, num(fields.width)), height: Math.max(0, num(fields.height)), qty: Math.max(0, int(fields.qty)),
       budget: str(fields.budget, 60), details: str(fields.details, 3000),
     };
@@ -305,10 +305,11 @@ async function handle(req, res) {
       try { file = saveArtwork(files.file); } catch (e) { errors.file = `${t('co.err.file')}: ${e.message}`; }
     }
     if (Object.keys(errors).length) return back(errors);
+    const option = product && values.option ? cat.variantsOf(product.id).find((v) => v.id === values.option) : null;
     const number = cartLib.nextNumber('Q', 'quotes');
     run(`INSERT INTO quotes(number, department_id, department_name, product_id, product_name, name, phone, business, city, width, height, qty, budget, details, file, file_name, lang)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      number, dept?.id || null, dept?.name_ar || '', product?.id || null, product?.name_ar || '', values.name, values.phone, values.business, values.city,
+      number, dept?.id || null, dept?.name_ar || '', product?.id || null, product ? product.name_ar + (option ? ` — ${option.label_ar}` : '') : '', values.name, values.phone, values.business, values.city,
       values.width, values.height, values.qty, values.budget, values.details, file?.path || '', file?.name || '', lang);
     try { notifyNewQuote(cartLib.quoteByNumber(number)); } catch (e) { console.error('notify failed', e.message); }
     return go(ctx.L('/quote/success?n=' + encodeURIComponent(number)));
