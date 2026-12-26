@@ -14,6 +14,7 @@ import { notifyNewOrder, notifyNewQuote } from './lib/notify.mjs';
 import * as design from './lib/design.mjs';
 import { siteUrl } from './lib/seo.mjs';
 import { handlePrivateCatalogs, postCatalogOrder, portalCatalogOrders } from './lib/private-catalogs.mjs';
+import { variantFile } from './lib/thumbs.mjs';
 
 const PORT = int(process.env.PORT, 3000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -105,14 +106,19 @@ async function handle(req, res) {
     // إشارة «زائر حقيقي» لعدّاد الزوار بالبوابة: بتنسجّل بسجل Caddy، والمتجر بيرد بلا محتوى
     if (pathname === '/sa-hit.gif') return send(res, 204, '', { 'Cache-Control': 'no-store' });
     if (pathname === '/__portal/cat-orders') return portalCatalogOrders(req, res, url); // لبوابة المحاسب الذكي بس (رمز سري)
-    if (/^\/(css|js|img)\//.test(pathname)) {
+    if (/^\/(css|js|img|fonts)\//.test(pathname)) {
       const f = safeJoin(PUBLIC_DIR, pathname.slice(1));
+      // رابط فيه بصمة (?v=…) ما بيتغيّر محتواه أبداً: التلفون بيحتفظ فيه 30 يوم (الخط سنة)
+      const long = url.searchParams.has('v') ? (pathname.startsWith('/fonts/') ? 'public, max-age=31536000, immutable' : 'public, max-age=2592000, immutable') : 'public, max-age=86400';
+      // نسخة خفيفة للتلفون (lib/thumbs.mjs): ?w=s للقوائم، ?w=m لصفحة المنتج — للمتصفح اللي بيقبل WebP
+      const wv = f && pathname.startsWith('/img/') ? variantFile(f, url.searchParams.get('w')) : null;
+      if (wv) { res.setHeader('Vary', 'Accept'); if (/image\/webp/.test(req.headers.accept || '') && serveFile(req, res, wv, { cache: long })) return; }
       // same picture, ~6× lighter: browsers that take WebP get the .webp twin of a .png when one exists
       if (f && f.endsWith('.png') && /image\/webp/.test(req.headers.accept || '')) {
         res.setHeader('Vary', 'Accept');
-        if (serveFile(req, res, f.slice(0, -4) + '.webp', { cache: 'public, max-age=86400' })) return;
+        if (serveFile(req, res, f.slice(0, -4) + '.webp', { cache: long })) return;
       }
-      if (f && serveFile(req, res, f, { cache: 'public, max-age=86400' })) return;
+      if (f && serveFile(req, res, f, { cache: long })) return;
       return send(res, 404, 'Not found');
     }
     if (pathname.startsWith('/uploads/')) {

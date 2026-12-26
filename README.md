@@ -30,3 +30,9 @@ curl -fsSL https://raw.githubusercontent.com/alshaheedlib-beep/alshaheed-print/m
 ```
 npm start   # http://localhost:3000  —  /admin
 ```
+
+## صور خفيفة للتلفون والخط
+- كل صورة بـ `public/img` إلها نسختين WebP: `‎.s.webp‎` (360) للقوائم و`‎.m.webp‎` (640) لصفحة المنتج. الموقع بيستعملهم لحاله (`lib/thumbs.mjs`)، وإذا ما في نسخة بيرجع للأصلية.
+- **بعد ما تضيف صور جديدة للمستودع شغّل:** `python3 scripts/thumbs.py` (بيحتاج Pillow) وارفع النسخ مع الصور.
+- الصور اللي بتنرفع من لوحة التحكم (`/uploads`) ما بتتصغّر لحالها.
+- خط Cairo مثبّت على الموقع نفسه: `public/fonts/cairo.woff2` (عربي ولاتيني، أوزان 300–800، رخصة OFL بـ `public/fonts/Cairo-OFL.txt`).
