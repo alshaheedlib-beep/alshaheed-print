@@ -36,3 +36,13 @@ npm start   # http://localhost:3000  —  /admin
 - **بعد ما تضيف صور جديدة للمستودع شغّل:** `python3 scripts/thumbs.py` (بيحتاج Pillow) وارفع النسخ مع الصور.
 - الصور اللي بتنرفع من لوحة التحكم (`/uploads`) ما بتتصغّر لحالها.
 - خط Cairo مثبّت على الموقع نفسه: `public/fonts/cairo.woff2` (عربي ولاتيني، أوزان 300–800، رخصة OFL بـ `public/fonts/Cairo-OFL.txt`).
+
+
+## Backup copy of the site (if the server goes down)
+
+Every night `.github/workflows/static-fallback.yml` copies the live site with `scripts/static-mirror.mjs`
+into the `static-fallback` branch: plain pages and light pictures, no server needed. Orders, quotes and search
+open WhatsApp instead, and a bar at the top says it is a temporary copy. The copy asks search engines not to list it.
+Cloudflare Pages (free) shows that branch: Workers & Pages, Create, Pages, Connect to Git, pick this repository,
+production branch `static-fallback`, no build command, output folder `/`. If the live site did not answer well,
+the job fails and the previous copy stays online.

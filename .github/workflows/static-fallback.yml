@@ -1,0 +1,38 @@
+# Nightly static copy of the live site on the "static-fallback" branch.
+# Cloudflare Pages (free) shows that branch, so if the server goes down a copy of the site is one link away.
+# If the live site does not answer well, the job fails and the previous copy stays as it is.
+name: Static backup copy of the site
+on:
+  schedule:
+    - cron: '0 21 * * *'   # 23:00 Hebron (winter), outside the 01:00-05:00 backup window
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: static-fallback
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copy the live site
+        run: node scripts/static-mirror.mjs "$RUNNER_TEMP/out"
+        env:
+          MIRROR_BASE: https://alshaheed.ps
+          MIRROR_CONC: '3'
+      - name: Publish to the static-fallback branch
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b static-fallback
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Static backup copy $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" static-fallback
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
