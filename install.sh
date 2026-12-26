@@ -17,10 +17,10 @@ else git clone -q "$REPO" "$SRC"; fi
 # 2) بناء وتشغيل المتجر (قاعدة البيانات والصور محفوظة في /opt/alshaheed-data)
 echo ">> بناء المتجر وتشغيله… (أول مرة بتاخذ دقيقة أو دقيقتين)"
 bash "$SRC/deploy/run.sh"
-if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow $PORT/tcp >/dev/null; fi
+# المنفذ مربوط على السيرفر نفسه بس (127.0.0.1): الزوار بيوصلوا عبر https من Caddy، وما بنفتحه بالجدار الناري.
 
 # 3) ربط الدومين عن طريق Caddy (https تلقائي) إذا كان شغّال على السيرفر
-DOMAIN_MSG="لم يُعثر على Caddy — المتجر متاح على المنفذ $PORT فقط"
+DOMAIN_MSG="لم يُعثر على Caddy — المتجر متاح من السيرفر نفسه بس: http://127.0.0.1:$PORT"
 if docker ps --format '{{.Names}}' | grep -qx caddy; then
   CF=$(docker inspect caddy --format '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}')
   if [ -n "$CF" ]; then
@@ -44,8 +44,8 @@ sleep 3
 IP=$(curl -4 -s --max-time 5 ifconfig.me || hostname -I | awk '{print $1}')
 echo ""
 echo "=============================================="
-echo " المتجر:          http://$IP:$PORT"
-echo " لوحة التحكم:     http://$IP:$PORT/admin"
+echo " المتجر:          https://alshaheed.ps"
+echo " لوحة التحكم:     https://alshaheed.ps/admin"
 echo " كلمة سر اللوحة:  $(cat /opt/alshaheed-data/admin-password.txt)"
 echo " الدومين:         $DOMAIN_MSG"
 echo " التحديث التلقائي من GitHub: مفعّل"

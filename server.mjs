@@ -1,7 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, UPLOAD_DIR, MIME, SEC_HEADERS, clientIp, send, sendHtml, sendJson, redirect, parseBody, parseCookies, cookieHeader, int, num, rateLimit, saveArtwork } from './lib/util.mjs';
+import { ROOT, UPLOAD_DIR, MIME, SEC_HEADERS, clientIp, send, sendHtml, sendJson, redirect, parseBody, parseCookies, cookieHeader, int, num, rateLimit, saveArtwork, sign, unsign, isHttps } from './lib/util.mjs';
 import { getSettings, db, all, run } from './lib/db.mjs';
 import { seedIfEmpty } from './lib/seed.mjs';
 import { makeCtx, productCard } from './lib/render.mjs';
@@ -184,7 +184,8 @@ async function handle(req, res) {
     }
     if (sub === '/order/success') {
       const order = cartLib.orderByNumber(str(query.n, 40));
-      return order ? page(views.successPage(ctx, order)) : notFound();
+      const owner = !!order && unsign(parseCookies(req).sh_new) === order.number; // نفس المتصفح اللي عمل الطلب
+      return order ? page(views.successPage(ctx, order, { owner })) : notFound();
     }
     if (sub === '/categories') return page(views.categoriesPage(ctx));
     if (sub === '/track') return page(views.trackPage(ctx));
@@ -273,7 +274,7 @@ async function handle(req, res) {
         design: wantsDesign ? { fee: dq.fee, brief: values.brief } : null, token: design.newToken() });
       const order = cartLib.orderByNumber(o.number);
       try { notifyNewOrder(order, cartLib.orderItems(order.id)); } catch (e) { console.error('notify failed', e.message); }
-      return go(ctx.L('/order/success?n=' + encodeURIComponent(o.number)), [cartLib.clearCartCookie()]);
+      return go(ctx.L('/order/success?n=' + encodeURIComponent(o.number)), [cartLib.clearCartCookie(), cookieHeader('sh_new', sign(o.number), { maxAge: 3 * 24 * 3600, secure: isHttps(req) })]);
     } catch (e) {
       if (e.code === 'stock') return page(views.checkoutPage(ctx, cartLib.hydrate(lines), { values, banner: t('co.err.stock') }), 409);
       throw e;

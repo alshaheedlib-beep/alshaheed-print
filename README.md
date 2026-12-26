@@ -22,7 +22,7 @@
 ```
 curl -fsSL https://raw.githubusercontent.com/alshaheedlib-beep/alshaheed-print/main/install.sh | bash
 ```
-- المتجر على المنفذ 8081 وعلى `alshaheed.ps` عبر Caddy.
+- المتجر على `https://alshaheed.ps` عبر Caddy. المنفذ 8081 مربوط على السيرفر نفسه بس (127.0.0.1) ومش مفتوح للإنترنت، فلوحة التحكم على `https://alshaheed.ps/admin`.
 - البيانات والصور في `/opt/alshaheed-data` (تبقى مع كل تحديث). كلمة سر اللوحة في `/opt/alshaheed-data/admin-password.txt`.
 - كل دقيقة يفحص GitHub، وعند وجود تعديل يبني المتجر من جديد (`deploy/update.sh`، السجل في `/var/log/alshaheed-print-deploy.log`).
 

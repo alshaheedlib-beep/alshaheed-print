@@ -16,7 +16,7 @@ fi
 docker build -q -t "$NAME" "$SRC" >/dev/null
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 docker run -d --name "$NAME" --restart unless-stopped --memory 256m --cpus 0.5 \
-  -p $PORT:3000 -v "$DATA":/data \
+  -p 127.0.0.1:$PORT:3000 -v "$DATA":/data \
   -e ADMIN_PASSWORD="$(cat "$DATA/admin-password.txt")" "$NAME" >/dev/null
 docker network inspect web >/dev/null 2>&1 && docker network connect web "$NAME" 2>/dev/null || true
 docker image prune -f >/dev/null 2>&1 || true
