@@ -26,6 +26,9 @@ curl -fsSL https://raw.githubusercontent.com/alshaheedlib-beep/alshaheed-print/m
 - البيانات والصور في `/opt/alshaheed-data` (تبقى مع كل تحديث). كلمة سر اللوحة في `/opt/alshaheed-data/admin-password.txt`.
 - كل دقيقة يفحص GitHub، وعند وجود تعديل يبني المتجر من جديد (`deploy/update.sh`، السجل في `/var/log/alshaheed-print-deploy.log`).
 
+## تسعيرة برابط خاص
+- `/k/<المفتاح>` (`lib/price-lists.mjs`): صفحة أسعار للعرض بس، بياناتها وصورها مشفّرة بـ `private/` زي الكتالوجات `/c/`، والمفتاح مش مكتوب بالمستودع.
+
 ## محلياً
 ```
 npm start   # http://localhost:3000  —  /admin
