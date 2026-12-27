@@ -13,6 +13,7 @@ import { handleAdmin } from './lib/admin.mjs';
 import { notifyNewOrder, notifyNewQuote } from './lib/notify.mjs';
 import * as design from './lib/design.mjs';
 import { siteUrl } from './lib/seo.mjs';
+import { handlePriceList } from './lib/price-lists.mjs';
 import { handlePrivateCatalogs, postCatalogOrder, portalCatalogOrders } from './lib/private-catalogs.mjs';
 import { variantFile } from './lib/thumbs.mjs';
 
@@ -135,6 +136,7 @@ async function handle(req, res) {
   }
 
   if (!isRead && pathname.startsWith('/c/')) return postCatalogOrder(req, res, pathname.slice(3));
+  if (isRead && pathname.startsWith('/k/')) return handlePriceList(req, res, pathname.slice(3)); // تسعيرة برابط خاص
   if (isRead && pathname.startsWith('/c/')) return handlePrivateCatalogs(req, res, pathname.slice(3));
 
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {

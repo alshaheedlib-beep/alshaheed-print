@@ -44,3 +44,11 @@ footer{background:#1a3a63;border-top:4px solid #85b1ce;color:#fff;display:flex;j
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .ph img,.dph img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .opts{display:block;margin-top:2px}.opts>span{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0;border-top:1px solid #d3e1ec;font-size:.88rem}.opts>span:first-child{border-top:0}.tx .opts strong{padding:0;font-size:1rem;white-space:nowrap;margin-right:8px}
+
+/* التسعيرة برابط خاص (/k/) */
+.plh{margin-bottom:18px}.plh p{color:#53677d;font-weight:600}
+.pls{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));grid-gap:18px;align-items:start}
+.pl{min-width:0;border:1px solid #d3e1ec;border-radius:12px;overflow:hidden;background:#fff}.pl h2{font-size:1.2rem;font-weight:800;color:#1a3a63;line-height:1.4;padding:13px 16px;border-bottom:3px solid #85b1ce}.pl h2 small{font-size:.85rem;font-weight:600;color:#53677d}
+.pim{background:#fff;padding:12px;text-align:center}.pim img{display:block;width:100%;height:230px;object-fit:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.pl table{width:100%;border-collapse:collapse}.pl tbody th,.pl tbody td{white-space:nowrap}.pl th,.pl td{text-align:right;padding:10px 16px;font-weight:600;border-top:1px solid #d3e1ec}.pl thead th{background:#eaf2f8;color:#1a3a63;font-size:.86rem;font-weight:700;vertical-align:bottom}.pl.noimg thead th{border-top:0}.pl td b{color:#1a3a63;font-size:1.2rem;font-weight:800}.pl p{padding:10px 16px 13px;border-top:1px solid #d3e1ec;color:#53677d;font-weight:600;font-size:.9rem}
+@media(max-width:640px){.pls{grid-template-columns:1fr;grid-gap:14px}.pim img{height:200px}.pl th,.pl td{padding:10px 12px}}
