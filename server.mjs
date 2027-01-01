@@ -153,7 +153,9 @@ async function handle(req, res) {
     return send(res, 404, 'Not found');
   }
 
-  if (pathname === '/') return redirect(res, `/${detectLang(req)}${url.search}`, 302);
+  // the bare address: Arabic for everyone (and Google) by a permanent redirect, so Google files the home page under /ar.
+  // A temporary (302) redirect made Google treat «/» as the real home page and skip /ar, so nothing got listed.
+  if (pathname === '/') { const l = detectLang(req); return redirect(res, `/${l}${url.search}`, l === 'ar' ? 301 : 302); }
 
   const m = /^\/(ar|en)(\/.*)?$/.exec(pathname);
   if (!m) return sendHtml(res, views.notFoundPage(baseCtx(req, detectLang(req))).toString(), 404, SEC_HEADERS);
@@ -354,7 +356,7 @@ function sitemap(req, res) {
   for (const d of all('SELECT slug FROM departments')) urls.push('/dept/' + d.slug);
   for (const c of all('SELECT slug FROM categories WHERE department_id IS NOT NULL')) urls.push('/category/' + c.slug);
   for (const p of all('SELECT slug FROM products WHERE active = 1')) urls.push('/product/' + encodeURIComponent(p.slug));
-  const alt = (u) => `<xhtml:link rel="alternate" hreflang="ar" href="${site}/ar${u}"/><xhtml:link rel="alternate" hreflang="en" href="${site}/en${u}"/>`;
+  const alt = (u) => `<xhtml:link rel="alternate" hreflang="ar" href="${site}/ar${u}"/><xhtml:link rel="alternate" hreflang="en" href="${site}/en${u}"/><xhtml:link rel="alternate" hreflang="x-default" href="${site}/ar${u}"/>`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
     urls.map((u) => `<url><loc>${site}/ar${u}</loc>${alt(u)}</url>\n<url><loc>${site}/en${u}</loc>${alt(u)}</url>`).join('\n') + '\n</urlset>';
   send(res, 200, xml, { 'Content-Type': 'application/xml; charset=utf-8' });
