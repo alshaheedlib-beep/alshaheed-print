@@ -16,6 +16,8 @@ import { siteUrl } from './lib/seo.mjs';
 import { handlePriceList } from './lib/price-lists.mjs';
 import { handlePrivateCatalogs, postCatalogOrder, portalCatalogOrders } from './lib/private-catalogs.mjs';
 import { variantFile } from './lib/thumbs.mjs';
+import { track } from './lib/speed.mjs';
+import { invoicePage, customerInvoice, invoicePath } from './lib/invoice.mjs';
 
 const PORT = int(process.env.PORT, 3000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -161,8 +163,11 @@ async function handle(req, res) {
   const query = Object.fromEntries(url.searchParams);
   const lines = cartLib.readCartCookie(req);
   const ctx = baseCtx(req, lang, { cartCount: lines.length, pathAfterLang: sub, query });
+  // ordinary pages: the phone may keep them for the back button and re-checks with the server; pages with private links or
+  // a customer's details are never kept (order success, design, tracking, cart, checkout, invoice)
+  const keep = /^\/(order|design|track|cart|checkout|invoice|wishlist)(\/|$)/.test(sub) ? 'no-store' : 'private, no-cache';
   const page = (raw, status = 200, headers = {}) =>
-    raw == null ? notFound() : sendHtml(res, raw.toString(), status, { ...SEC_HEADERS, ...headers, 'Set-Cookie': [cookieHeader('sh_lang', lang, { maxAge: 31536000, httpOnly: false }), ...[].concat(headers['Set-Cookie'] || [])] });
+    raw == null ? notFound() : sendHtml(res, raw.toString(), status, { ...SEC_HEADERS, 'Cache-Control': keep, ...headers, 'Set-Cookie': [cookieHeader('sh_lang', lang, { maxAge: 31536000, httpOnly: false }), ...[].concat(headers['Set-Cookie'] || [])] });
   const notFound = () => sendHtml(res, views.notFoundPage(ctx).toString(), 404, SEC_HEADERS);
   const go = (to, cookies = []) => redirect(res, to, 303, { 'Set-Cookie': cookies });
 
@@ -194,6 +199,11 @@ async function handle(req, res) {
       const order = cartLib.orderByNumber(str(query.n, 40));
       const owner = !!order && unsign(parseCookies(req).sh_new) === order.number; // نفس المتصفح اللي عمل الطلب
       return order ? page(views.successPage(ctx, order, { owner })) : notFound();
+    }
+    if ((mm = /^\/invoice\/([^/]+)$/.exec(sub))) { // فاتورة الطلب: بس مع الرمز السري تبع الطلب
+      const o = customerInvoice(mm[1], str(query.k, 64));
+      if (!o) return notFound();
+      return sendHtml(res, invoicePage(o, { site: absoluteSite(req) }).toString(), 200, { ...SEC_HEADERS, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
     }
     if (sub === '/categories') return page(views.categoriesPage(ctx));
     if (sub === '/track') return page(views.trackPage(ctx));
@@ -333,7 +343,7 @@ async function handle(req, res) {
     if (!order || norm(order.phone) !== norm(values.phone) || norm(values.phone).length < 8) {
       return page(views.trackPage(ctx, { values, notFound: true }), 404);
     }
-    return page(views.trackPage(ctx, { order, items: cartLib.orderItems(order.id), values, designUrl: order.design ? design.designLink(order, lang) : '' }));
+    return page(views.trackPage(ctx, { order, items: cartLib.orderItems(order.id), values, designUrl: order.design ? design.designLink(order, lang) : '', invoiceUrl: order.status !== 'cancelled' && order.token ? invoicePath(order, lang) : '' }));
   }
 }
 
@@ -352,6 +362,7 @@ function sitemap(req, res) {
 
 /* ---------- server ---------- */
 const server = http.createServer(async (req, res) => {
+  track(req, res);
   try {
     await handle(req, res);
   } catch (e) {

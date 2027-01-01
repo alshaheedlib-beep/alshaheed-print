@@ -7,7 +7,7 @@ SRC=/opt/alshaheed-print
 DATA=/opt/alshaheed-data
 NAME=alshaheed-print
 PORT=8081
-LIMITS=(--memory 256m --cpus 1)
+LIMITS=(--memory 256m --cpus 1 --cpu-shares 2048) # cpu-shares: لما السيرفر مضغوط، الموقع بياخد دوره قبل البرامج الثانية
 
 mkdir -p "$DATA/db" "$DATA/uploads"
 chown -R 1000:1000 "$DATA"
