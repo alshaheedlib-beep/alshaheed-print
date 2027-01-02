@@ -1,7 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, UPLOAD_DIR, MIME, SEC_HEADERS, clientIp, send, sendHtml, sendJson, redirect, parseBody, parseCookies, cookieHeader, int, num, rateLimit, saveArtwork, sign, unsign, isHttps } from './lib/util.mjs';
+import { esc, ROOT, UPLOAD_DIR, MIME, SEC_HEADERS, clientIp, send, sendHtml, sendJson, redirect, parseBody, parseCookies, cookieHeader, int, num, rateLimit, saveArtwork, sign, unsign, isHttps } from './lib/util.mjs';
 import { getSettings, db, all, run } from './lib/db.mjs';
 import { seedIfEmpty } from './lib/seed.mjs';
 import { makeCtx, productCard } from './lib/render.mjs';
@@ -15,13 +15,15 @@ import * as design from './lib/design.mjs';
 import { siteUrl } from './lib/seo.mjs';
 import { handlePriceList } from './lib/price-lists.mjs';
 import { handlePrivateCatalogs, postCatalogOrder, portalCatalogOrders } from './lib/private-catalogs.mjs';
-import { variantFile } from './lib/thumbs.mjs';
+import { variantFile, lighten } from './lib/thumbs.mjs';
+import { priceLine, productImgSrc } from './lib/render.mjs';
 import { track } from './lib/speed.mjs';
 import { invoicePage, customerInvoice, invoicePath } from './lib/invoice.mjs';
 
 const PORT = int(process.env.PORT, 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const SUGGEST = new Map(); // نتائج البحث السريع: 'ar|كاس' → { at, body }
 const UPLOAD_LIMIT = 12 * 1024 * 1024;
 
 if (seedIfEmpty()) console.log('Seeded demo catalogue (edit it from /admin).');
@@ -177,6 +179,18 @@ async function handle(req, res) {
   if (isRead) {
     if (sub === '/') return page(views.home(ctx));
     if (sub === '/shop') return page(views.listing(ctx, { kind: 'shop' }));
+    if (sub === '/search/suggest') { // نتائج وإنت بتكتب: أول 6 أصناف (نفس ترتيب صفحة البحث)، محفوظة دقيقة بالذاكرة
+      const q = String(query.q || '').trim().slice(0, 60);
+      const key = lang + '|' + q.toLowerCase();
+      let hit = SUGGEST.get(key);
+      if (!hit || hit.at < Date.now() - 60000) {
+        const r = q.length >= 2 ? cat.listProducts({ q, limit: 6 }) : { items: [], total: 0 };
+        const items = r.items.map((p) => `<a class="sg-item" href="${esc(ctx.L('/product/' + p.slug))}"><img src="${esc(productImgSrc(p))}" alt="" width="44" height="44" loading="lazy"><span class="sg-t"><b>${esc(ctx.pick(p, 'name'))}</b><small>${esc(ctx.pick(p, 'cname') || '')}</small></span>${priceLine(ctx, p)}</a>`).join('');
+        hit = { at: Date.now(), body: JSON.stringify({ total: r.total, html: lighten(items) }) };
+        SUGGEST.set(key, hit); if (SUGGEST.size > 500) SUGGEST.clear();
+      }
+      return send(res, 200, hit.body, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex' });
+    }
     if (sub === '/search') return page(views.listing(ctx, { kind: 'search' }));
     if ((mm = /^\/dept\/([^/]+)$/.exec(sub))) return page(views.department(ctx, mm[1]));
     if ((mm = /^\/category\/([^/]+)$/.exec(sub))) return page(views.listing(ctx, { kind: 'category', slug: mm[1] }));

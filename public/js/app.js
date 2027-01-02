@@ -267,4 +267,86 @@
     };
     evs.forEach(function (ev) { window.addEventListener(ev, hit, { capture: true, passive: true }); });
   })();
+  /* بحث وإنت بتكتب: أول 6 أصناف بتطلع تحت الخانة. Enter بيفتح صفحة البحث الكاملة زي قبل. */
+  (function () {
+    if (!window.fetch) return;
+    $$('form.search').forEach(function (form) {
+      var inp = form.querySelector('input[name=q]'); if (!inp) return;
+      var box = document.createElement('div'); box.className = 'sg-box'; box.setAttribute('role', 'listbox'); box.hidden = true; document.body.appendChild(box);
+      var timer = 0, ctrl = null, last = '';
+      var place = function () { var r = form.getBoundingClientRect(); box.style.top = (r.bottom + 6) + 'px'; box.style.left = Math.max(8, r.left) + 'px'; box.style.width = Math.min(window.innerWidth - 16, Math.max(r.width, 320)) + 'px'; };
+      var close = function () { box.hidden = true; };
+      var run = function () {
+        var q = inp.value.trim(); if (q === last) { if (box.innerHTML) { place(); box.hidden = false; } return; } last = q;
+        if (q.length < 2) { close(); box.innerHTML = ''; return; }
+        if (ctrl) ctrl.abort(); ctrl = window.AbortController ? new AbortController() : null;
+        var dept = form.querySelector('input[name=dept]');
+        fetch(form.getAttribute('action') + '/suggest?q=' + encodeURIComponent(q), { signal: ctrl && ctrl.signal, headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.json(); }).then(function (d) {
+            if (inp.value.trim() !== q) return;
+            var all = form.getAttribute('action') + '?q=' + encodeURIComponent(q) + (dept ? '&dept=' + encodeURIComponent(dept.value) : '');
+            box.innerHTML = d.total ? d.html + '<a class="sg-all" href="' + all + '">' + SH.msg.sgAll + ' (' + d.total + ')</a>' : '<div class="sg-none">' + SH.msg.sgNone + '</div>';
+            place(); box.hidden = false;
+          }).catch(function () { /* الشبكة: بيضل البحث العادي */ });
+      };
+      inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 180); });
+      inp.addEventListener('focus', function () { if (box.innerHTML && inp.value.trim().length >= 2) { place(); box.hidden = false; } });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' && !box.hidden) { var a = box.querySelector('a'); if (a) { e.preventDefault(); a.focus(); } } else if (e.key === 'Escape') close(); });
+      box.addEventListener('keydown', function (e) {
+        var links = $$('a', box), i = links.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown' && i < links.length - 1) { e.preventDefault(); links[i + 1].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (i > 0) links[i - 1].focus(); else inp.focus(); }
+        else if (e.key === 'Escape') { close(); inp.focus(); }
+      });
+      document.addEventListener('click', function (e) { if (!box.contains(e.target) && !form.contains(e.target)) close(); });
+      window.addEventListener('resize', function () { if (!box.hidden) place(); });
+      window.addEventListener('scroll', function () { if (!box.hidden) place(); }, { passive: true });
+    });
+  })();
+
+  /* الصفحة بتتجهّز قبل الضغط للمتصفحات اللي ما بتدعم «speculationrules» (سفاري مثلاً): أول ما الإصبع يلمس الرابط
+     أو الماوس يوقف عليه، بنطلب الصفحة بالخلفية، فلما ينضغط بيرجع «نفس الصفحة» (304) بسرعة. */
+  (function () {
+    if (!window.fetch || (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'))) return;
+    if (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''))) return;
+    var done = {}, lang = '/' + (SH.lang || 'ar'), skip = /\/(cart|checkout|track|design|invoice|order|wishlist)(\/|$|\?)/;
+    var warm = function (a) {
+      if (!a || !a.href || a.target === '_blank' || a.hasAttribute('hreflang') || a.hasAttribute('data-no-prefetch')) return;
+      var u; try { u = new URL(a.href); } catch (x) { return; }
+      if (u.origin !== location.origin || (u.pathname !== lang && u.pathname.indexOf(lang + '/') !== 0) || skip.test(u.pathname) || u.href === location.href) return;
+      var k = u.pathname + u.search; if (done[k]) return; done[k] = 1;
+      fetch(k, { credentials: 'same-origin', headers: { Purpose: 'prefetch' } }).catch(function () { /* */ });
+    };
+    var t = 0;
+    document.addEventListener('touchstart', function (e) { warm(e.target.closest && e.target.closest('a')); }, { passive: true, capture: true });
+    document.addEventListener('mouseover', function (e) { var a = e.target.closest && e.target.closest('a'); clearTimeout(t); if (a) t = setTimeout(function () { warm(a); }, 80); }, { passive: true });
+  })();
+
+  /* الزبون الراجع: التلفون بيتذكّر الاسم والرقم والمنطقة والعنوان من آخر طلب (على جهازه بس، مش على السيرفر)
+     وبيعبّيهم بالطلب الجاي، ومعها زر «امسحها». */
+  (function () {
+    var f = document.getElementById('checkout-form'); if (!f || !window.localStorage) return;
+    var KEY = 'sh_me', keys = ['name', 'phone', 'business', 'email', 'zone', 'city', 'address'];
+    var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (x) { saved = null; }
+    var empty = keys.every(function (k) { var el = f.elements[k]; return !el || !el.value; });
+    if (saved && empty) {
+      keys.forEach(function (k) { var el = f.elements[k]; if (el && saved[k] != null && !el.value) { el.value = saved[k]; el.dispatchEvent(new Event('change', { bubbles: true })); } });
+      var grid = f.querySelector('.form-grid');
+      if (grid) {
+        var note = document.createElement('p'); note.className = 'muted small sg-saved';
+        note.appendChild(document.createTextNode(SH.msg.saved + ' '));
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = SH.msg.forget; note.appendChild(b);
+        b.addEventListener('click', function () {
+          try { localStorage.setItem(KEY, 'null'); } catch (x) { /* */ }
+          keys.forEach(function (k) { var el = f.elements[k]; if (el) { el.value = ''; el.dispatchEvent(new Event('change', { bubbles: true })); } });
+          note.style.display = 'none';
+        });
+        grid.parentNode.insertBefore(note, grid);
+      }
+    }
+    f.addEventListener('submit', function () {
+      var o = {}; keys.forEach(function (k) { var el = f.elements[k]; if (el) o[k] = String(el.value || '').slice(0, 300); });
+      if (o.name && o.phone) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (x) { /* */ } }
+    });
+  })();
 })();
